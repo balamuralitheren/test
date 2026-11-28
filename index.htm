@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Murali Hotel Booking</title>
+ 
+<style>
+* { box-sizing: border-box; }
+ 
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fa;
+}
+ 
+header {
+    background: #123c50;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+ 
+nav {
+    background: #087e8b;
+    padding: 15px;
+    text-align: center;
+}
+ 
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+}
+ 
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+ 
+.room, .booking {
+    background: white;
+    padding: 22px;
+    margin: 20px 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #ccc;
+}
+ 
+.room h3 { color: #087e8b; }
+ 
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+ 
+button {
+    background: #087e8b;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+ 
+button:hover { background: #123c50; }
+ 
+footer {
+    background: #123c50;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+</style>
+</head>
+ 
+<body>
+ 
+<header>
+    <h1>Murali Hotel</h1>
+    <p>Welcome to Chenkalady Batticaloa, Sri Lanka Pho :-767604500</p>
+</header>
+ 
+<nav>
+    <a href="#home">Home</a>
+    <a href="#rooms">Rooms</a>
+    <a href="#booking">Booking</a>
+</nav>
+ 
+<div class="container" id="home">
+ 
+<h2>Welcome to Murali Hotel</h2>
+<p>Enjoy a comfortable and peaceful stay with us!</p>
+ 
+<section id="rooms">
+<h2>Our Rooms</h2>
+ 
+<div class="room">
+    <h3>Standard Room</h3>
+    <p>Price: LKR 5,000 per night</p>
+</div>
+ 
+<div class="room">
+    <h3>Deluxe Room</h3>
+    <p>Price: LKR 8,000 per night</p>
+</div>
+ 
+<div class="room">
+    <h3>Family Room</h3>
+    <p>Price: LKR 12,000 per night</p>
+</div>
+</section>
+ 
+<section class="booking" id="booking">
+<h2>Book Your Room</h2>
+ 
+<form id="bookingForm">
+ 
+<label>Customer Name</label>
+<input type="text" id="customer" required>
+ 
+<label>Phone Number</label>
+<input type="tel" id="phone" required>
+ 
+<label>Select Room</label>
+<select id="room" required>
+    <option value="5000">Standard Room - LKR 5,000</option>
+    <option value="8000">Deluxe Room - LKR 8,000</option>
+    <option value="12000">Family Room - LKR 12,000</option>
+</select>
+ 
+<label>Check-in Date</label>
+<input type="date" id="checkin" required>
+ 
+<label>Check-out Date</label>
+<input type="date" id="checkout" required>
+ 
+<button type="submit">Confirm Booking</button>
+ 
+</form>
+ 
+<div id="result"></div>
+</section>
+ 
+<section class="booking">
+<h2>Booking History</h2>
+<div id="history"></div>
+</section>
+ 
+</div>
+ 
+<footer>
+<p>© 2026 Murali Hotel | Batticaloa</p>
+</footer>
+ 
+<script>
+const form = document.getElementById("bookingForm");
+ 
+function showHistory() {
+    const bookings = JSON.parse(
+        localStorage.getItem("muraliBookings") || "[]"
+    );
+ 
+    document.getElementById("history").innerHTML =
+        bookings.map((b, i) =>
+            `<p>${i+1}. ${b.name} - ${b.room}
+            - LKR ${b.total.toLocaleString()}
+            - ${b.checkin} to ${b.checkout}</p>`
+        ).join("") || "No bookings yet.";
+}
+ 
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+ 
+    const name = document.getElementById("customer").value;
+    const phone = document.getElementById("phone").value;
+    const checkin = document.getElementById("checkin").value;
+    const checkout = document.getElementById("checkout").value;
+    const price = Number(document.getElementById("room").value);
+ 
+    const start = new Date(checkin + "T00:00:00");
+    const end = new Date(checkout + "T00:00:00");
+    const nights = Math.round((end - start) / 86400000);
+ 
+    if (nights <= 0) {
+        alert("Check-out must be after check-in!");
+        return;
+    }
+ 
+    const total = price * nights;
+ 
+    const booking = {
+        name, phone,
+        room: document.getElementById("room")
+            .selectedOptions[0].text,
+        checkin, checkout, total
+    };
+ 
+    const bookings = JSON.parse(
+        localStorage.getItem("muraliBookings") || "[]"
+    );
+ 
+    bookings.push(booking);
+ 
+    localStorage.setItem(
+        "muraliBookings",
+        JSON.stringify(bookings)
+    );
+ 
+    document.getElementById("result").innerHTML =
+        `<h3>Booking Successful!</h3>
+        <p>Customer: ${name}</p>
+        <p>Number of nights: ${nights}</p>
+        <p>Total: LKR ${total.toLocaleString()}</p>`;
+ 
+    form.reset();
+    showHistory();
+});
+ 
+showHistory();
+</script>
+ 
+</body>
+</html>
